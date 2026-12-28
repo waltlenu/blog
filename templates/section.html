@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>{{ section.title }}</h1>
+  {{ section.content | safe }}
+  <ul class="post-list">
+    {% for p in section.pages | sort(attribute="date") | reverse %}
+      <li>{% if p.date %}<time datetime="{{ p.date | date(format="%Y-%m-%d") }}">{{ p.date | date(format="%Y-%m-%d") }}</time> {% endif %}<a href="{{ p.path }}">{{ p.title }}</a></li>
+    {% endfor %}
+  </ul>
+{% endblock content %}

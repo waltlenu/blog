@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block title %}404 · {{ config.title }}{% endblock title %}
+
+{% block robots %}<meta name="robots" content="noindex">{% endblock robots %}
+
+{% block content %}
+  <h1>404</h1>
+  <p>Page not found. <a href="/">Back to the home page</a>.</p>
+{% endblock content %}

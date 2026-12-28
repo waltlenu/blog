@@ -1,0 +1,26 @@
+# Legacy Hugo/PaperMod URLs -> Zola URLs (rebuild 2026-12-28, flat structure)
+# First match wins; exact-path rules must precede splat rules.
+# Honored natively by Codeberg Pages and Cloudflare Workers Assets.
+
+/en                /                  301
+/en/               /                  301
+
+# Blog section, license and about pages retired; all point to home
+/en/blog/          /                  301
+/en/blog/license/  /                  301
+/en/about/         /                  301
+
+# AMP output retired: /en/amp/<path> -> /<path>
+/en/amp/blog/          /              301
+/en/amp/blog/license/  /              301
+/en/amp/about/         /              301
+/en/amp/*              /:splat         301
+
+# Machine-readable endpoints
+/en/index.xml      /                  301
+/en/index.json     /                  301
+/en/sitemap.xml    /sitemap.xml       301
+/en/404.html       /404.html          301
+
+# Everything else under /en/ maps to its root-URL equivalent
+/en/*              /:splat            301

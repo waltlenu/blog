@@ -1,0 +1,8 @@
+[global]
+disable = ["MD013"]
+# Keep the result cache beside the other git-ignored caches.
+cache-dir = ".cache/rumdl"
+
+# Regenerate TOCs between <!-- toc --> and <!-- tocstop --> with `rumdl check --fix`
+[MD073]
+enabled = true

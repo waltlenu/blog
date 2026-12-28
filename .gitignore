@@ -1,20 +1,13 @@
 # Created by https://www.toptal.com/developers/gitignore/api/osx,hugo,linux,windows
 # Edit at https://www.toptal.com/developers/gitignore?templates=osx,hugo,linux,windows
 
-### Hugo ###
-# Generated files by hugo
+### Zola ###
+# Generated files by zola
 /public/
-/resources/_gen/
-/assets/jsconfig.json
-hugo_stats.json
 
-# Executable may be added to repository
-hugo.exe
-hugo.darwin
-hugo.linux
-
-# Temporary lock file while building
-/.hugo_build.lock
+### Local tooling ###
+# Session-local plan and notes; kept out of the repo on purpose
+.vibe/
 
 ### Linux ###
 *~
@@ -38,7 +31,7 @@ hugo.linux
 .LSOverride
 
 # Icon must end with two \r
-Icon
+Icon
 
 # Thumbnails
 ._*

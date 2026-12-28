@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="{{ config.default_language }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark light">
+    <title>{% block title %}{{ config.title }}{% endblock title %}</title>
+    <meta name="description" content="{% block description %}{{ config.description }}{% endblock description %}">
+    <link rel="stylesheet" href="/assets/style.css">
+    <script src="/assets/theme.js"></script>
+    <meta name="author" content="{{ config.author }}">
+    {% block robots %}<meta name="robots" content="index, follow">{% endblock robots %}
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="alternate" type="application/atom+xml" title="Atom" href="{{ get_url(path="atom.xml", trailing_slash=false) }}">
+    {% if page is defined %}
+    <link rel="canonical" href="{{ page.permalink }}">
+    <meta property="og:type" content="{% if (page.path | split(pat='/blog/') | length) > 1 %}article{% else %}website{% endif %}">
+    <meta property="og:title" content="{{ page.title }} · {{ config.title }}">
+    <meta property="og:description" content="{% if page.description is string %}{% if (page.description | length) > 0 %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% else %}{{ config.description }}{% endif %}">
+    <meta property="og:url" content="{{ page.permalink }}">
+    {% if (page.path | split(pat='/blog/') | length) > 1 and page.date %}
+    <meta property="article:published_time" content="{{ page.date | date(format="%Y-%m-%d") }}">
+    {% endif %}
+    {% elif section is defined %}
+    <link rel="canonical" href="{{ section.permalink }}">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ section.title }} · {{ config.title }}">
+    <meta property="og:description" content="{{ config.description }}">
+    <meta property="og:url" content="{{ section.permalink }}">
+    {% endif %}
+    <meta property="og:site_name" content="{{ config.title }}">
+    <meta property="og:locale" content="en_GB">
+    {% if page is defined and page.extra is defined and page.extra.image is defined %}
+    <meta property="og:image" content="{{ get_url(path=page.extra.image) }}">
+    {% else %}
+    <meta property="og:image" content="{{ get_url(path="assets/avatar.webp") }}">
+    {% endif %}
+    <meta property="og:image:alt" content="{{ config.author }}">
+    <meta name="twitter:card" content="summary">
+    {% block structured %}
+    <script type="application/ld+json">{ "@context": "https://schema.org", "@graph": [{ "@type": "Person", "@id": "{{ get_url(path="@/_index.md") }}#person", "name": "{{ config.author }}", "url": "{{ get_url(path="@/_index.md") }}", "jobTitle": "{{ config.description }}", "sameAs": ["https://uk.linkedin.com/in/waltlenu", "https://github.com/waltlenu", "https://codeberg.org/waltlenu", "https://bsky.app/profile/waltlenu.it"] }, { "@type": "WebSite", "@id": "{{ get_url(path="@/_index.md") }}#website", "url": "{{ get_url(path="@/_index.md") }}", "name": "{{ config.title }}", "description": "{{ config.description }}", "author": { "@id": "{{ get_url(path="@/_index.md") }}#person" } }] }</script>
+    {% if page is defined and (page.path | split(pat='/blog/') | length) > 1 %}
+    <script type="application/ld+json">{ "@context": "https://schema.org", "@type": "BlogPosting", "headline": "{{ page.title }}", "description": "{% if page.description is string %}{% if (page.description | length) > 0 %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% else %}{{ config.description }}{% endif %}", {% if page.extra is defined and page.extra.image is defined %}"image": "{{ get_url(path=page.extra.image) }}",{% endif %} {% if page.date %}"datePublished": "{{ page.date | date(format="%Y-%m-%d") }}",{% endif %} "author": { "@type": "Person", "name": "{{ config.author }}", "url": "{{ get_url(path="@/_index.md") }}" }, "mainEntityOfPage": "{{ page.permalink }}" }</script>
+    {% endif %}
+    {% endblock structured %}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <nav class="nav" aria-label="Main">
+        <span class="nav-left">
+          <a class="nav-title" href="/">{{ config.title }}</a>
+        </span>
+        <span class="nav-links">
+          {% set nav = get_section(path="_index.md") %}
+          {% for w in range(start=1, end=100) %}
+            {% for p in nav.pages %}
+              {% if p.extra is defined and p.extra.menu and p.extra.menu_weight == w %}
+                <a href="{{ p.path }}">{{ p.title }}</a>
+              {% endif %}
+            {% endfor %}
+            {% for sp in nav.subsections %}
+              {% set s = get_section(path=sp) %}
+              {% if s.extra is defined and s.extra.menu and s.extra.menu_weight == w and (s.pages | length) > 0 %}
+                <a href="{{ s.path }}">{{ s.title }}</a>
+              {% endif %}
+            {% endfor %}
+          {% endfor %}
+        </span>
+      </nav>
+    </header>
+    <main id="main">
+      {% block content %}{% endblock content %}
+    </main>
+    <footer class="site-footer">
+      <p>© 2027 Walter Lenuzza · <a href="/colophon/">Colophon</a></p>
+    </footer>
+  </body>
+</html>

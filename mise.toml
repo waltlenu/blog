@@ -1,0 +1,133 @@
+# Tool versions for local development and CI. Run `mise install` after
+# cloning. Cloudflare builds use the same setup: wrangler.toml's [build]
+# command installs mise and runs `mise run generate`.
+[tools]
+zola = "0.23.6"
+# Lint and verify tools. Installed user-level via mise; pinning them here
+# makes the shims resolve inside this repo.
+editorconfig-checker = "4.1.0"
+gitleaks = "8.30.1"
+lychee = "0.25.0"
+rumdl = "0.3.3"
+vale = "3.33.2"
+# Node.js runtime and the Cloudflare CLI (cf) for monitoring Workers Builds
+# and managing build settings. cf is an npm package; the npm backend needs
+# Node.js. Cloudflare builds use `mise x zola`, which installs only Zola.
+node = "24"
+'npm:cf' = "1.4.0"
+
+# Run task dependencies sequentially, in listed order, stopping at the
+# first failure — the old Makefile semantics. Without this, mise runs
+# independent dependencies in parallel (e.g. clean could race generate).
+[settings]
+jobs = 1
+
+# Tasks replace the old Makefile targets.
+# Bare `mise run` runs `default`, like bare `make` did.
+# Leaf tasks (lint-*, build, verify-*) can be called individually; CI calls
+# them one per step so a failing stage is visible immediately.
+
+[tasks.default]
+description = "Full run: banner, lint, clean, build, verify"
+depends = ["verify"]
+
+[tasks.banner]
+description = "Print banner and tool versions"
+quiet = true
+run = '''
+printf '\033[1;36m== waltlenu.it · %s ==\033[0m\n' "$(zola --version | cut -d' ' -f2)"
+'''
+
+[tasks.lint]
+description = "Lint the codebase: editorconfig, Markdown (rumdl), prose spelling (Vale, en_GB)"
+quiet = true
+depends = ["lint-editorconfig", "lint-markdown", "lint-prose"]
+
+[tasks.lint-editorconfig]
+description = "Lint: EditorConfig compliance"
+quiet = true
+run = '''
+printf '\n\033[1;36m== Lint: editorconfig ==\033[0m\n'
+
+editorconfig-checker -exclude ".config/vale|LICENSE"
+'''
+
+[tasks.lint-markdown]
+description = "Lint: Markdown (rumdl)"
+quiet = true
+run = '''
+printf '\n\033[1;36m== Lint: markdown ==\033[0m\n'
+
+rumdl check -q
+'''
+
+[tasks.lint-prose]
+description = "Lint: prose spelling (Vale, en_GB)"
+quiet = true
+run = '''
+printf '\n\033[1;36m== Lint: prose ==\033[0m\n'
+
+if ! out=$(vale content/); then echo "$out"; exit 1; fi
+'''
+
+[tasks.clean]
+description = "Delete generated output"
+quiet = true
+run = '''
+printf '\n\033[1;36m== Clean ==\033[0m\n'
+
+echo 'Deleting generated output …'
+rm -rf ./public
+'''
+
+[tasks.build]
+description = "Build the site with Zola (minified)"
+quiet = true
+depends = ["clean"]
+run = '''
+printf '\n\033[1;36m== Build ==\033[0m\n'
+
+zola build --minify
+'''
+
+[tasks.generate]
+description = "Full build: banner, lint, clean, build (used by Cloudflare builds)"
+quiet = true
+depends = ["banner", "lint", "build"]
+
+[tasks.preview]
+description = "Build and serve the site locally (HTML unminified for readability)"
+quiet = true
+depends = ["banner", "lint", "clean"]
+run = '''
+printf '\n\033[1;36m== Serve ==\033[0m\n'
+
+zola serve
+'''
+
+[tasks.verify]
+description = "Verify the build: link checking (lychee) and secret scanning (gitleaks)"
+quiet = true
+depends = ["generate", "verify-links", "verify-secrets"]
+
+[tasks.verify-links]
+description = "Verify: link checking (lychee)"
+quiet = true
+depends = ["build"]
+run = '''
+printf '\n\033[1;36m== Verify: links ==\033[0m\n'
+
+# Root-relative internal links resolve locally via --root-dir. Absolute
+# production URLs (canonical, Open Graph, JSON-LD, feed autodiscovery) are
+# excluded until cutover; LinkedIn blocks automated requests (status 999).
+lychee --root-dir public --no-progress --extensions html --exclude "https://(waltlenu\.it|uk\.linkedin\.com)/.*" public/
+'''
+
+[tasks.verify-secrets]
+description = "Verify: secret scanning (gitleaks)"
+quiet = true
+run = '''
+printf '\n\033[1;36m== Verify: secrets ==\033[0m\n'
+
+gitleaks git .
+'''

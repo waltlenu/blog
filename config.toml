@@ -1,0 +1,10 @@
+base_url = "https://waltlenu.it"
+title = "waltlenu.it"
+author = "Walter Lenuzza"
+description = "Architect, Tech Lead, Engineer"
+default_language = "en"
+compile_sass = true
+minify_html = false
+build_search_index = false
+generate_feeds = true
+feed_filenames = ["atom.xml"]
